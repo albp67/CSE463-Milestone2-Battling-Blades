@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Battling Blades - Custom Longsword Redesign (Milestone 2 Revised Prototype)</title>
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --fg: #1d1d1b;
+      --card: #ffffff;
+      --line: #d9d4c8;
+      --muted: #5d5950;
+      --green: #4f6b45;
+      --on-green: #ffffff;
+      --red: #a63d3d;
+      --warn-bg: #fbeaea;
+      --ok-bg: #e6efe2;
+      --info-bg: #eef2ea;
+      --header-bg: #1d1d1b;
+      --highlight-bg: #f5f2d8;
+      --highlight-border: #b89f3b;
+      color-scheme: light;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #161714;
+        --fg: #ecebe5;
+        --card: #22231f;
+        --line: #3a3b35;
+        --muted: #a9a699;
+        --green: #7fa06f;
+        --on-green: #10110e;
+        --red: #e08585;
+        --warn-bg: #3a2323;
+        --ok-bg: #232f20;
+        --info-bg: #20251e;
+        --header-bg: #0c0c0b;
+        --highlight-bg: #2c2a1a;
+        --highlight-border: #8d7b32;
+        color-scheme: dark;
+      }
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    body {
+      margin: 0;
+      padding-top: env(safe-area-inset-top, 0px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      background: var(--bg);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+
+    /* Header & Progress Bar */
+    header {
+      background: var(--header-bg);
+      color: #f3f1ea;
+      padding: 12px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .logo {
+      font-family: Georgia, "Times New Roman", serif;
+      font-style: italic;
+      font-weight: 700;
+      font-size: 24px;
+    }
+
+    header button {
+      background: none;
+      border: 1px solid #8b8a80;
+      color: #f3f1ea;
+      border-radius: 6px;
+      padding: 6px 12px;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    nav.steps {
+      display: flex;
+      gap: 6px;
+      max-width: 1040px;
+      margin: 18px auto 0;
+      padding: 0 20px;
+      flex-wrap: wrap;
+    }
+
+    nav.steps span {
+      flex: 1;
+      min-width: 90px;
+      padding: 6px 10px;
+      border-bottom: 3px solid var(--line);
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    nav.steps span.active {
+      border-color: var(--green);
+      color: var(--fg);
+      font-weight: 600;
+    }
+
+    nav.steps span.done {
+      border-color: var(--green);
+    }
+
+    /* Layout & Typography */
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 18px 20px 60px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 330px;
+      gap: 24px;
+    }
+
+    @media (max-width: 780px) {
+      main {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    h1 {
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 28px;
+      line-height: 1.2;
+      margin: 0 0 6px;
+    }
+
+    h2 {
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 20px;
+      margin: 24px 0 8px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 16px 18px;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .step-guide {
+      background: var(--info-bg);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--green);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 10px 0 16px;
+      font-size: 14px;
+    }
+
+    /* Option Selectors */
+    fieldset {
+      border: 0;
+      padding: 0;
+      margin: 0 0 14px;
+    }
+
+    legend {
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .legend-hint {
+      font-size: 13px;
+      color: var(--muted);
+      margin: 0 0 6px;
+    }
+
+    .option-card {
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+      padding: 10px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      margin: 6px 0;
+      cursor: pointer;
+      background: var(--card);
+      width: 100%;
+      text-align: left;
+      color: var(--fg);
+      font-family: inherit;
+      font-size: inherit;
+      line-height: inherit;
+    }
+
+    .option-card:has(input:checked) {
+      border-color: var(--green);
+      background: var(--ok-bg);
+    }
+
+    button.option-card:hover {
+      border-color: var(--green);
+      background: var(--ok-bg);
+    }
+
+    .option-card input {
+      margin-top: 5px;
+      accent-color: var(--green);
+    }
+
+    .option-card .price {
+      margin-left: auto;
+      color: var(--muted);
+      white-space: nowrap;
+      font-weight: 600;
+    }
+
+    /* Buttons & Forms */
+    .btn {
+      background: var(--green);
+      color: var(--on-green);
+      border: 0;
+      border-radius: 8px;
+      padding: 12px 20px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .btn.secondary {
+      background: none;
+      color: var(--fg);
+      border: 1px solid var(--line);
+    }
+
+    .btn.compact {
+      padding: 8px 14px;
+      font-size: 14px;
+    }
+
+    .link-btn {
+      background: none;
+      border: 0;
+      padding: 0;
+      color: var(--green);
+      font-size: 13px;
+      font-family: inherit;
+      margin-left: 8px;
+      cursor: pointer;
+      text-decoration: underline;
+    }
+
+    .btn:focus-visible,
+    .link-btn:focus-visible,
+    button.option-card:focus-visible,
+    .option-card:focus-within,
+    input:focus-visible,
+    .ack-box:focus-within {
+      outline: 3px solid #4a8bd6;
+      outline-offset: 2px;
+    }
+
+    .button-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 18px;
+      align-items: center;
+    }
+
+    .field-label {
+      display: block;
+      margin: 10px 0 3px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .field-hint {
+      color: var(--muted);
+      font-size: 12.5px;
+      margin-top: 3px;
+    }
+
+    input[type="text"],
+    input[type="email"] {
+      width: 100%;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--fg);
+    }
+
+    input.invalid {
+      border-color: var(--red);
+    }
+
+    .error-msg {
+      color: var(--red);
+      font-size: 14px;
+      margin-top: 3px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    /* Banners, Quick-Fill & Summary Sidebar */
+    .banner {
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin: 12px 0;
+      border: 1px solid;
+    }
+
+    .banner.warn {
+      background: var(--warn-bg);
+      border-color: var(--red);
+    }
+
+    .banner.ok {
+      background: var(--ok-bg);
+      border-color: var(--green);
+    }
+
+    .sample-box {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--ok-bg);
+      border: 1px solid var(--green);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .ack-box {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      background: var(--highlight-bg);
+      border: 1px solid var(--highlight-border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-top: 14px;
+      cursor: pointer;
+    }
+
+    .ack-box input {
+      margin-top: 4px;
+      width: 18px;
+      height: 18px;
+      accent-color: var(--green);
+      flex-shrink: 0;
+    }
+
+    aside .card {
+      position: sticky;
+      top: 12px;
+    }
+
+    dl {
+      margin: 0;
+    }
+
+    .line-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 0;
+      border-bottom: 1px dotted var(--line);
+      font-size: 15px;
+    }
+
+    .line-item.changed-row {
+      background: var(--highlight-bg);
+      border-radius: 6px;
+      padding: 6px 8px;
+      margin: 2px -8px;
+      border-bottom-color: transparent;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      padding: 1px 6px;
+      border-radius: 99px;
+      background: var(--green);
+      color: var(--on-green);
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .line-item b {
+      font-weight: 600;
+    }
+
+    .total-row {
+      display: flex;
+      justify-content: space-between;
+      font-family: Georgia, serif;
+      font-weight: 700;
+      font-size: 22px;
+      margin-top: 12px;
+    }
+
+    .state-badge {
+      position: fixed;
+      right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+      background: var(--header-bg);
+      color: #f3f1ea;
+      font-size: 12px;
+      padding: 3px 9px;
+      border-radius: 99px;
+      opacity: 0.85;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="logo">Battling Blades</span>
+    <span>Custom order &middot; revised prototype v2 (fictional data, no payment)</span>
+    <button type="button" onclick="resetPrototype()">Reset prototype</button>
+  </header>
+
+  <nav class="steps" id="progress-steps" aria-label="Progress"></nav>
+
+  <main>
+    <section id="app" aria-live="polite"></section>
+    <aside id="summary" aria-label="Order summary"></aside>
+  </main>
+
+  <div class="state-badge" id="state-tag"></div>
+
+  <script>
+    // Base pricing and option add-ons
+    const BASE_PRICE = 199.99;
+    const BUILD_FEE = 75.00;
+    const DELIVERY_ESTIMATE = "Built to order. Ships by Tue, Dec 1; free shipping arrives Dec 7-10 (simulated estimate).";
+
+    const PRICING = {
+      length: { 0: 0, 2: 40, 4: 50, 6: 60 },
+      scabbard: { "Standard leather": 0, "Etched leather": 60, "Wrapped wood": 70 },
+      color: { Brown: 0, Black: 0, Red: 30, Green: 30 },
+      bladeEngraving: { None: 0, Initials: 70, Name: 85 },
+      sheathEngraving: { None: 0, Initials: 40, Name: 60 }
+    };
+
+    const STEP_INDEX = { S1: 0, S2: 0, S3: 1, S4: 2, S5: 3, S6: 3, S7: 4 };
+    const STEP_NAMES = ["Customize", "Review", "Shipping", "Confirm", "Done"];
+
+    function createInitialState() {
+      return {
+        screen: "S1",
+        steel: "1095 high-carbon",
+        len: 0,
+        tang: false,
+        scab: "Standard leather",
+        col: "Brown",
+        blade: "None",
+        bladeText: "",
+        sheath: "None",
+        sheathText: "",
+        ship: { name: "", addr: "", city: "", state: "AZ", zip: "", email: "" },
+        sampleFilled: false,
+        returnTo: null,
+        updateNote: "",
+        changedFields: [],
+        requireAck: false,
+        ackChecked: false,
+        errors: {}
+      };
+    }
+
+    let state = createInitialState();
+
+    // Formatting & calculation helpers
+    const getEl = (id) => document.getElementById(id);
+    const formatMoney = (amount) => "$" + amount.toFixed(2);
+    const formatAddon = (amount) => (amount ? `+${formatMoney(amount)}` : "Included");
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getSheathEngravingPrice() {
+      return state.sheath === "None" ? 0 : PRICING.sheathEngraving[state.sheath];
+    }
+
+    function calculateTotal() {
+      return (
+        BASE_PRICE +
+        BUILD_FEE +
+        PRICING.length[state.len] +
+        (state.tang ? 100 : 0) +
+        PRICING.scabbard[state.scab] +
+        PRICING.color[state.col] +
+        PRICING.bladeEngraving[state.blade] +
+        getSheathEngravingPrice()
+      );
+    }
+
+    function buildLineItems(allowEdit, highlightKeys = [], showBadges = true) {
+      const editBtn = (targetScreen, label) => {
+        if (!allowEdit) return "";
+        return `<button type="button" class="link-btn" onclick="startEdit('${targetScreen}')">${label}</button>`;
+      };
+
+      const scabbardAddon = PRICING.scabbard[state.scab] + PRICING.color[state.col];
+      const rows = [
+        ["base", "Longsword with Knife, 44\u2033", formatMoney(BASE_PRICE), ""],
+        ["fee", "Custom build fee", formatMoney(BUILD_FEE), ""],
+        ["steel", "Steel", state.steel, editBtn("S1", "Change")],
+        ["len", "Length", state.len ? `+${state.len}\u2033 (${formatMoney(PRICING.length[state.len])})` : "Standard", editBtn("S1", "Change")],
+        ["tang", "Full tang", state.tang ? "Yes (+$100.00)" : "No", editBtn("S1", "Change")],
+        ["scab", "Scabbard", `${state.scab}, ${state.col}` + (scabbardAddon ? ` (+${formatMoney(scabbardAddon)})` : ""), editBtn("S1", "Change")],
+        ["blade", "Blade engraving", state.blade === "None" ? "None" : `${state.blade}: \u201C${escapeHtml(state.bladeText)}\u201D (+${formatMoney(PRICING.bladeEngraving[state.blade])})`, editBtn("S2", "Change")],
+        ["sheath", "Sheath engraving", state.sheath === "None" ? "None" : `${state.sheath}: \u201C${escapeHtml(state.sheathText)}\u201D (+${formatMoney(getSheathEngravingPrice())})`, editBtn("S2", "Change")],
+        ["ship", "Shipping", "Free", ""]
+      ];
+
+      return rows
+        .map(([key, label, value, action]) => {
+          const isHighlighted = highlightKeys.includes(key);
+          const badge = isHighlighted && showBadges ? `<span class="badge">Updated</span>` : "";
+          return `<div class="line-item${isHighlighted ? " changed-row" : ""}"><span>${label}${badge}</span><span><b>${value}</b>${action}</span></div>`;
+        })
+        .join("");
+    }
+
+    function renderRadioGroup(groupName, stateKey, options, formatter) {
+      return options
+        .map((val) => {
+          const isChecked = String(state[stateKey]) === String(val) ? "checked" : "";
+          const jsVal = typeof val === "number" ? val : `'${val}'`;
+          const display = formatter ? formatter(val) : { title: val, price: "" };
+          return `
+            <label class="option-card">
+              <input type="radio" name="${groupName}" ${isChecked} onchange="updateField('${stateKey}', ${jsVal})">
+              <span>${display.title}</span>
+              <span class="price">${display.price}</span>
+            </label>
+          `;
+        })
+        .join("");
+    }
+
+    // Screen S1: Blade & Scabbard Customization
+    function renderS1() {
+      const continueBtnText = state.returnTo ? "Save and return to review" : "Continue to engraving";
+      const continueAction = state.returnTo ? "finishEdit()" : "goTo('S2')";
+
+      return `
+        <h1>Build your longsword</h1>
+        <p class="muted">Step 1 of 2: blade and scabbard. Your total updates live on the right.</p>
+        <div class="step-guide">
+          <b>Next up:</b> Step 2 adds blade or sheath engraving. Nothing is ordered until Final Review, and you can edit any option later without losing the rest.
+        </div>
+
+        <div class="card">
+          <fieldset>
+            <legend>Blade steel</legend>
+            <p class="legend-hint">Choose 1095 high-carbon for a classic tempered look, or Damascus for a layered pattern.</p>
+            ${renderRadioGroup("steel", "steel", ["1095 high-carbon", "Damascus"], (v) => ({
+              title: v === "Damascus" ? "Damascus steel (patterned, layered)" : "1095 high-carbon steel with clay temper",
+              price: "Included"
+            }))}
+          </fieldset>
+
+          <fieldset>
+            <legend>Extra blade length (inches added)</legend>
+            ${renderRadioGroup("len", "len", [0, 2, 4, 6], (v) => ({
+              title: v ? `+${v}\u2033` : "Standard 44\u2033 overall",
+              price: formatAddon(PRICING.length[v])
+            }))}
+          </fieldset>
+
+          <fieldset>
+            <legend>Full tang</legend>
+            <p class="legend-hint">Full tang extends the blade steel through the entire grip for extra balance and strength.</p>
+            ${renderRadioGroup("tang", "tang", [false, true], (v) => ({
+              title: v ? "Full tang (blade metal runs through the whole handle)" : "Standard tang",
+              price: v ? "+$100.00" : "Included"
+            }))}
+          </fieldset>
+        </div>
+
+        <h2>Scabbard</h2>
+        <div class="card">
+          <fieldset>
+            <legend>Style</legend>
+            ${renderRadioGroup("scab", "scab", ["Standard leather", "Etched leather", "Wrapped wood"], (v) => ({
+              title: v,
+              price: formatAddon(PRICING.scabbard[v])
+            }))}
+          </fieldset>
+
+          <fieldset>
+            <legend>Color</legend>
+            ${renderRadioGroup("col", "col", ["Brown", "Black", "Red", "Green"], (v) => ({
+              title: v,
+              price: formatAddon(PRICING.color[v])
+            }))}
+          </fieldset>
+        </div>
+
+        <div class="button-row">
+          <button type="button" class="btn" onclick="${continueAction}">${continueBtnText}</button>
+        </div>
+      `;
+    }
+
+    // Screen S2: Blade & Sheath Engraving
+    function renderEngravingSection(title, optionKey, textKey, priceMap) {
+      const selectedType = state[optionKey];
+      const maxLen = selectedType === "Initials" ? 3 : 20;
+      const errorHtml = state.errors[textKey] ? `<div class="error-msg">${state.errors[textKey]}</div>` : "";
+      const inputHtml = selectedType !== "None"
+        ? `
+          <label class="field-label" for="${textKey}">Text to engrave</label>
+          <input type="text" id="${textKey}" maxlength="${maxLen}" autocomplete="off" value="${escapeHtml(state[textKey])}"
+            oninput="state['${textKey}']=this.value.toUpperCase()"
+            ${state.errors[textKey] ? 'class="invalid"' : ""}>
+          ${errorHtml}
+        `
+        : "";
+
+      return `
+        <div class="card">
+          <fieldset>
+            <legend>${title}</legend>
+            ${renderRadioGroup(optionKey, optionKey, ["None", "Initials", "Name"], (opt) => ({
+              title: opt === "None" ? "No engraving" : opt === "Initials" ? "Initials (1-3 letters)" : "Name (up to 20 characters)",
+              price: priceMap[opt] ? `+${formatMoney(priceMap[opt])}` : "\u2014"
+            }))}
+          </fieldset>
+          ${inputHtml}
+        </div>
+      `;
+    }
+
+    function renderS2() {
+      const nextLabel = state.returnTo ? "Save and return to review" : "Review my order";
+      const backAction = state.returnTo ? "finishEdit()" : "goTo('S1')";
+      return `
+        <h1>Engraving</h1>
+        <p class="muted">Step 2 of 2: personalize the blade, the sheath, or both. Text is saved as you type.</p>
+        ${renderEngravingSection("Blade engraving", "blade", "bladeText", PRICING.bladeEngraving)}
+        <h2>Sheath engraving</h2>
+        ${renderEngravingSection("Sheath engraving", "sheath", "sheathText", PRICING.sheathEngraving)}
+        <div class="button-row">
+          <button type="button" class="btn secondary" onclick="${backAction}">Back</button>
+          <button type="button" class="btn" onclick="validateEngraving()">${nextLabel}</button>
+        </div>
+      `;
+    }
+
+    function validateEngraving() {
+      state.errors = {};
+      const pairs = [
+        ["blade", "bladeText"],
+        ["sheath", "sheathText"]
+      ];
+
+      for (const [typeKey, textKey] of pairs) {
+        if (state[typeKey] !== "None") {
+          const val = state[textKey].trim();
+          if (!val) {
+            state.errors[textKey] = "Enter the text to engrave, or choose \u201CNo engraving\u201D.";
+          } else if (state[typeKey] === "Initials" && !/^[A-Z]{1,3}$/.test(val)) {
+            state.errors[textKey] = "Initials must be 1-3 letters.";
+          }
+        }
+      }
+
+      if (Object.keys(state.errors).length > 0) {
+        renderAll();
+        return;
+      }
+
+      state.returnTo ? finishEdit() : goTo("S3");
+    }
+
+    // Screen S3: Order Review
+    function renderS3() {
+      return `
+        <h1>Review your order</h1>
+        <p class="muted">Check every choice before entering shipping details. Anything can be changed without losing the rest.</p>
+        <div class="card">
+          <dl>${buildLineItems(true, state.changedFields)}</dl>
+          <div class="total-row"><span>Total</span><span>${formatMoney(calculateTotal())}</span></div>
+        </div>
+        <div class="card" style="margin-top: 14px;">
+          <b>Delivery</b>
+          <p style="margin: 4px 0 0;">${DELIVERY_ESTIMATE}</p>
+        </div>
+        <div class="button-row">
+          <button type="button" class="btn secondary" onclick="goTo('S2')">Back</button>
+          <button type="button" class="btn" onclick="goTo('S4')">Continue to shipping</button>
+        </div>
+      `;
+    }
+
+    // Screen S4: Shipping Details
+    function renderInputField(key, label, placeholder, hint) {
+      const err = state.errors[key];
+      const inputType = key === "email" ? "email" : "text";
+      return `
+        <label class="field-label" for="field_${key}">${label}</label>
+        <input id="field_${key}" type="${inputType}" autocomplete="off" data-lpignore="true"
+          placeholder="${placeholder}" value="${escapeHtml(state.ship[key])}"
+          ${err ? 'class="invalid"' : ""}
+          oninput="state.ship['${key}']=this.value; state.sampleFilled=false;">
+        ${hint ? `<div class="field-hint">${hint}</div>` : ""}
+        ${err ? `<div class="error-msg">${err}</div>` : ""}
+      `;
+    }
+
+    function renderS4() {
+      const backAction = state.returnTo ? "finishEdit()" : "goTo('S3')";
+      const sampleStatus = state.sampleFilled
+        ? `<span class="muted">Sample fictional address filled below.</span>`
+        : `<span class="muted">Do not enter real personal data. Fill a fictional Phoenix, AZ address in one click.</span>`;
+
+      return `
+        <h1>Shipping details</h1>
+        <p class="muted">Free shipping. Your delivery estimate is already shown on the right.</p>
+        <div class="sample-box">
+          <div>
+            <b>Prototype quick-fill (fictional data)</b><br>
+            ${sampleStatus}
+          </div>
+          <button type="button" class="btn compact" onclick="fillSampleShipping()">Fill sample details</button>
+        </div>
+        <div class="card">
+          ${renderInputField("name", "Full name", "e.g., Alex Rivera", "")}
+          ${renderInputField("email", "Email", "e.g., alex@example.com", "")}
+          ${renderInputField("addr", "Street address", "e.g., 123 Sample Street", "Include street number and street name.")}
+          <div class="grid-3">
+            <div>${renderInputField("city", "City", "e.g., Phoenix", "")}</div>
+            <div>${renderInputField("state", "State", "AZ", "")}</div>
+            <div>${renderInputField("zip", "ZIP code", "85004", "5 digits")}</div>
+          </div>
+        </div>
+        <div class="button-row">
+          <button type="button" class="btn secondary" onclick="${backAction}">Back</button>
+          <button type="button" class="btn" onclick="validateShipping()">Continue to final review</button>
+        </div>
+      `;
+    }
+
+    function fillSampleShipping() {
+      state.ship = {
+        name: "Alex Rivera",
+        addr: "123 Sample Street",
+        city: "Phoenix",
+        state: "AZ",
+        zip: "85004",
+        email: "alex@example.com"
+      };
+      state.sampleFilled = true;
+      state.errors = {};
+      renderAll();
+    }
+
+    function validateShipping() {
+      state.errors = {};
+      const ship = state.ship;
+      const requiredFields = [
+        ["name", "Enter a name."],
+        ["email", "Enter an email address."],
+        ["addr", "Enter a street address."],
+        ["city", "Enter a city."],
+        ["state", "Enter a state."]
+      ];
+
+      requiredFields.forEach(([key, msg]) => {
+        if (!ship[key].trim()) state.errors[key] = msg;
+      });
+
+      if (ship.email.trim() && !/^\S+@\S+\.\S+$/.test(ship.email)) {
+        state.errors.email = "Email should look like name@example.com.";
+      }
+
+      if (!/^\d{5}$/.test(ship.zip.trim())) {
+        state.errors.zip = "ZIP code must be 5 digits.";
+      }
+
+      if (Object.keys(state.errors).length > 0) {
+        renderAll();
+        return;
+      }
+
+      state.returnTo ? finishEdit() : goTo("S5");
+    }
+
+    // Screen S5: Final Review
+    function renderS5() {
+      const ship = state.ship;
+      const total = calculateTotal();
+      const updateBanner = state.updateNote
+        ? `<div class="banner ok" role="status"><b>Order updated &mdash; nothing charged yet.</b> ${state.updateNote}</div>`
+        : "";
+      const ackSection = state.requireAck
+        ? `
+          <label class="ack-box">
+            <input type="checkbox" ${state.ackChecked ? "checked" : ""} onchange="toggleAck(this.checked)">
+            <span>
+              <b>Confirm revised order details:</b> I checked the updated line items above and the new total of <b>${formatMoney(total)}</b> before placing the order.
+            </span>
+          </label>
+        `
+        : "";
+      const submitDisabled = state.requireAck && !state.ackChecked ? "disabled" : "";
+      const submitLabel = state.requireAck ? `Place revised order (${formatMoney(total)})` : "Place order";
+
+      return `
+        <h1>Final review</h1>
+        ${updateBanner}
+        <p class="muted">Nothing is charged until you place the order.</p>
+        <div class="card">
+          <dl>${buildLineItems(true, state.changedFields)}</dl>
+          <div class="total-row"><span>Total</span><span>${formatMoney(total)}</span></div>
+        </div>
+        <div class="card" style="margin-top: 14px;">
+          <div class="line-item">
+            <span>Ship to</span>
+            <span><b>${escapeHtml(ship.name)}</b>, ${escapeHtml(ship.addr)}, ${escapeHtml(ship.city)}, ${escapeHtml(ship.state)} ${escapeHtml(ship.zip)}
+              <button type="button" class="link-btn" onclick="startEdit('S4')">Change</button>
+            </span>
+          </div>
+          <div class="line-item"><span>Delivery</span><span>${DELIVERY_ESTIMATE}</span></div>
+          <div class="line-item"><span>Payment</span><span>Sample card &bull;&bull;&bull;&bull; 4242 (fictional)</span></div>
+        </div>
+        ${ackSection}
+        <div class="button-row">
+          <button type="button" class="btn secondary" onclick="goTo('S4')">Back</button>
+          <button type="button" class="btn" ${submitDisabled} onclick="submitOrder()">${submitLabel}</button>
+        </div>
+      `;
+    }
+
+    function toggleAck(checked) {
+      state.ackChecked = checked;
+      renderAll();
+    }
+
+    function submitOrder() {
+      if (state.steel === "Damascus" && state.blade !== "None") {
+        goTo("S6");
+        return;
+      }
+      goTo("S7");
+    }
+
+    // Screen S6: Recovery State (Damascus + Blade Engraving Conflict)
+    function renderS6() {
+      const currentTotal = calculateTotal();
+      const hasSheath = state.sheath !== "None";
+      const bladeCost = PRICING.bladeEngraving[state.blade];
+      const existingSheathCost = getSheathEngravingPrice();
+
+      // Calculate exact delta if moving blade engraving to sheath vs. keeping existing sheath engraving
+      let sheathTitle, sheathDesc, sheathDeltaText;
+      if (hasSheath) {
+        const delta = -bladeCost;
+        sheathTitle = "Move focus to sheath engraving only";
+        sheathDesc = `You already added sheath ${state.sheath.toLowerCase()} \u201C${escapeHtml(state.sheathText)}\u201D. Removes blade engraving while keeping Damascus steel and your sheath engraving.`;
+        sheathDeltaText = `\u2212${formatMoney(Math.abs(delta))} vs. now`;
+      } else {
+        const delta = PRICING.sheathEngraving[state.blade] - bladeCost;
+        const diffSign = delta < 0 ? "\u2212" : "+";
+        sheathTitle = "Engrave the sheath instead";
+        sheathDesc = `Keeps Damascus steel and moves \u201C${escapeHtml(state.bladeText)}\u201D to the sheath (${state.blade.toLowerCase()}).`;
+        sheathDeltaText = `${diffSign}${formatMoney(Math.abs(delta))} vs. now`;
+      }
+
+      return `
+        <h1>We need one change before we can build this</h1>
+        <div class="banner warn" role="alert">
+          <b>Blade engraving isn\u2019t available on Damascus steel.</b>
+          The layered pattern shows through and the engraving would be unreadable.
+          <b>Nothing was charged</b>, and all your other choices are saved (current total: ${formatMoney(currentTotal)}).
+        </div>
+        <div class="card">
+          <p style="margin-top: 0;">You chose: Damascus steel with ${state.blade.toLowerCase()} engraving \u201C${escapeHtml(state.bladeText)}\u201D on the blade. Pick one way to fix it:</p>
+          <button type="button" class="option-card" onclick="applyRecovery('sheath')">
+            <span>
+              <b>${sheathTitle}</b><br>
+              <span class="muted">${sheathDesc}</span>
+            </span>
+            <span class="price">${sheathDeltaText}</span>
+          </button>
+          <button type="button" class="option-card" onclick="applyRecovery('steel')">
+            <span>
+              <b>Switch to 1095 high-carbon steel</b><br>
+              <span class="muted">Keeps blade engraving \u201C${escapeHtml(state.bladeText)}\u201D${hasSheath ? ` and sheath engraving \u201C${escapeHtml(state.sheathText)}\u201D` : ""}. Loses the Damascus pattern.</span>
+            </span>
+            <span class="price">Same price</span>
+          </button>
+          <button type="button" class="option-card" onclick="applyRecovery('none')">
+            <span>
+              <b>Remove the blade engraving</b><br>
+              <span class="muted">Keeps Damascus steel${hasSheath ? ` and sheath engraving \u201C${escapeHtml(state.sheathText)}\u201D` : " with no engraving"}.</span>
+            </span>
+            <span class="price">\u2212${formatMoney(bladeCost)}</span>
+          </button>
+        </div>
+        <div class="button-row">
+          <button type="button" class="btn secondary" onclick="goTo('S5')">Back to review</button>
+        </div>
+      `;
+    }
+
+    function applyRecovery(choice) {
+      const prevTotal = calculateTotal();
+      const text = state.bladeText;
+      const engType = state.blade;
+      const hadSheath = state.sheath !== "None";
+      const prevSheathText = state.sheathText;
+
+      if (choice === "sheath") {
+        if (hadSheath) {
+          state.blade = "None";
+          state.bladeText = "";
+          state.changedFields = ["blade", "sheath"];
+          state.updateNote = `Removed incompatible blade engraving \u201C${escapeHtml(text)}\u201D and kept your sheath engraving \u201C${escapeHtml(prevSheathText)}\u201D. Total changed from ${formatMoney(prevTotal)} to ${formatMoney(calculateTotal())}.`;
+        } else {
+          state.sheath = engType;
+          state.sheathText = text;
+          state.blade = "None";
+          state.bladeText = "";
+          state.changedFields = ["blade", "sheath"];
+          state.updateNote = `Moved ${engType.toLowerCase()} engraving \u201C${escapeHtml(text)}\u201D from the blade to the sheath. Total changed from ${formatMoney(prevTotal)} to ${formatMoney(calculateTotal())}.`;
+        }
+      } else if (choice === "steel") {
+        state.steel = "1095 high-carbon";
+        state.changedFields = ["steel"];
+        state.updateNote = `Changed steel from Damascus to 1095 high-carbon so blade engraving \u201C${escapeHtml(text)}\u201D is kept. Total remains ${formatMoney(calculateTotal())}.`;
+      } else if (choice === "none") {
+        state.blade = "None";
+        state.bladeText = "";
+        state.changedFields = ["blade"];
+        state.updateNote = `Removed blade engraving \u201C${escapeHtml(text)}\u201D. Total changed from ${formatMoney(prevTotal)} to ${formatMoney(calculateTotal())}.`;
+      }
+
+      state.requireAck = true;
+      state.ackChecked = false;
+      goTo("S5");
+    }
+
+    // Screen S7: Order Confirmation
+    function renderS7() {
+      const ship = state.ship;
+      return `
+        <h1>Order confirmed</h1>
+        <div class="banner ok" role="status">
+          <b>Order BB-1129-0417 is confirmed (simulated).</b>
+          A confirmation was sent to ${escapeHtml(ship.email)}. No real payment was taken.
+        </div>
+        <div class="card">
+          <div class="line-item"><span>Status</span><span><b>Confirmed &rarr; In production</b> &middot; Shipped &middot; Delivered</span></div>
+          <div class="line-item"><span>Delivery</span><span>${DELIVERY_ESTIMATE}</span></div>
+          <div class="line-item"><span>Ship to</span><span>${escapeHtml(ship.name)}, ${escapeHtml(ship.addr)}, ${escapeHtml(ship.city)}, ${escapeHtml(ship.state)} ${escapeHtml(ship.zip)}</span></div>
+          <dl style="margin-top: 8px;">${buildLineItems(false)}</dl>
+          <div class="total-row"><span>Total paid</span><span>${formatMoney(calculateTotal())}</span></div>
+        </div>
+        <div class="button-row">
+          <button type="button" class="btn secondary" onclick="resetPrototype()">Start over</button>
+        </div>
+      `;
+    }
+
+    // Navigation & State Management
+    const SCREEN_RENDERERS = {
+      S1: renderS1,
+      S2: renderS2,
+      S3: renderS3,
+      S4: renderS4,
+      S5: renderS5,
+      S6: renderS6,
+      S7: renderS7
+    };
+
+    function renderSummarySidebar() {
+      if (state.screen === "S7") {
+        getEl("summary").innerHTML = "";
+        return;
+      }
+
+      const showDelivery = state.screen !== "S1" && state.screen !== "S2";
+      getEl("summary").innerHTML = `
+        <div class="card">
+          <b>Your sword so far</b>
+          ${buildLineItems(false, state.screen === "S5" ? state.changedFields : [], false)}
+          <div class="total-row"><span>Total</span><span>${formatMoney(calculateTotal())}</span></div>
+          <p class="muted" style="margin: 8px 0 0;">Tax is not simulated. ${showDelivery ? DELIVERY_ESTIMATE : ""}</p>
+        </div>
+      `;
+    }
+
+    function renderAll() {
+      getEl("app").innerHTML = SCREEN_RENDERERS[state.screen]();
+      getEl("progress-steps").innerHTML = STEP_NAMES.map((label, idx) => {
+        const currentIdx = STEP_INDEX[state.screen];
+        const statusClass = idx === currentIdx ? "active" : idx < currentIdx ? "done" : "";
+        return `<span class="${statusClass}">${label}</span>`;
+      }).join("");
+
+      renderSummarySidebar();
+      getEl("state-tag").textContent = "State " + state.screen;
+    }
+
+    function goTo(screenId) {
+      state.screen = screenId;
+      state.errors = {};
+      if (screenId === "S7") {
+        state.updateNote = "";
+        state.requireAck = false;
+        state.ackChecked = false;
+        state.changedFields = [];
+      }
+      renderAll();
+      window.scrollTo(0, 0);
+    }
+
+    function updateField(key, value) {
+      state[key] = value;
+      if (state.screen === "S1" || state.screen === "S2") {
+        if (!state.changedFields.includes(key)) {
+          state.changedFields = [...state.changedFields, key];
+        }
+      }
+      renderAll();
+    }
+
+    function startEdit(targetScreen) {
+      state.returnTo = state.screen;
+      state.changedFields = [];
+      goTo(targetScreen);
+    }
+
+    function finishEdit() {
+      const destination = state.returnTo;
+      state.returnTo = null;
+      if (destination === "S5" && state.requireAck) {
+        state.ackChecked = false;
+      }
+      goTo(destination);
+    }
+
+    function resetPrototype() {
+      state = createInitialState();
+      renderAll();
+      window.scrollTo(0, 0);
+    }
+
+    // Initialize app
+    renderAll();
+  </script>
+</body>
+</html>
